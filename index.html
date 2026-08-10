@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Season Day</title>
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    font-family: -apple-system, system-ui, sans-serif;
+    background: #111;
+    color: #fff;
+  }
+  #out {
+    font-size: clamp(2rem, 8vw, 5rem);
+    font-weight: 600;
+    text-align: center;
+  }
+  #toggle {
+    width: 80px;
+    height: 40px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+  }
+  #toggle svg { display: block; }
+  .cap { fill: #4a90d9; transition: d .2s; }
+  .disk { fill: #333; }
+  #label {
+    font-size: .9rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #888;
+  }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<button id="toggle" aria-label="Toggle hemisphere">
+  <svg viewBox="0 0 80 40" xmlns="http://www.w3.org/2000/svg">
+    <circle class="disk" cx="40" cy="20" r="18"/>
+    <path id="cap" class="cap" d="M22 20 a18 18 0 0 1 36 0 Z"/>
+  </svg>
+</button>
+<div id="label"></div>
+<script>
+  let north = true;
+
+  function seasonInfo(date, north) {
+    const y = date.getFullYear();
+    const seasons = [
+      { name: north ? "Winter" : "Summer", start: new Date(y - 1, 11, 21) },
+      { name: north ? "Spring" : "Autumn", start: new Date(y, 2, 20) },
+      { name: north ? "Summer" : "Winter", start: new Date(y, 5, 21) },
+      { name: north ? "Autumn" : "Spring", start: new Date(y, 8, 22) },
+      { name: north ? "Winter" : "Summer", start: new Date(y, 11, 21) },
+    ];
+    let current = seasons[0];
+    for (const s of seasons) if (date >= s.start) current = s;
+    const day = Math.floor((date - current.start) / 86400000) + 1;
+    return current.name + ", day " + day;
+  }
+
+  function render() {
+    document.getElementById("out").textContent = seasonInfo(new Date(), north);
+    const cap = document.getElementById("cap");
+    cap.setAttribute("d", north
+      ? "M22 20 a18 18 0 0 1 36 0 Z"
+      : "M22 20 a18 18 0 0 0 36 0 Z");
+    document.getElementById("label").textContent =
+      north ? "Northern hemisphere" : "Southern hemisphere";
+  }
+
+  document.getElementById("toggle").addEventListener("click", () => {
+    north = !north;
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
