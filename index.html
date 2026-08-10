@@ -109,7 +109,7 @@
     let current = starts[0];
     for (const s of starts) if (date >= s[1]) current = s;
     const day = Math.floor((date - current[1]) / 86400000) + 1;
-    return current[0] + ", day " + day;
+    return current[0] + ": day " + day;
   }
 
   function render() {
