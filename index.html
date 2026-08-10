@@ -65,7 +65,7 @@
     let current = seasons[0];
     for (const s of seasons) if (date >= s.start) current = s;
     const day = Math.floor((date - current.start) / 86400000) + 1;
-    return current.name + ", day " + day;
+    return current.name + ": day " + day;
   }
 
   function render() {
