@@ -22,6 +22,12 @@
     font-weight: 600;
     text-align: center;
   }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+  }
   #toggle {
     width: 80px;
     height: 40px;
@@ -31,7 +37,7 @@
     padding: 0;
   }
   #toggle svg { display: block; }
-  .cap { fill: #4a90d9; transition: d .2s; }
+  .cap { fill: #4a90d9; }
   .disk { fill: #333; }
   #label {
     font-size: .9rem;
@@ -39,48 +45,93 @@
     text-transform: uppercase;
     color: #888;
   }
+  .seg {
+    display: flex;
+    border: 1px solid #444;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .seg button {
+    border: none;
+    background: none;
+    color: #888;
+    padding: .5rem 1rem;
+    font-size: .8rem;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .seg button.active {
+    background: #4a90d9;
+    color: #fff;
+  }
 </style>
 </head>
 <body>
 <div id="out"></div>
-<button id="toggle" aria-label="Toggle hemisphere">
-  <svg viewBox="0 0 80 40" xmlns="http://www.w3.org/2000/svg">
-    <circle class="disk" cx="40" cy="20" r="18"/>
-    <path id="cap" class="cap" d="M22 20 a18 18 0 0 1 36 0 Z"/>
-  </svg>
-</button>
-<div id="label"></div>
+<div class="controls">
+  <button id="toggle" aria-label="Toggle hemisphere">
+    <svg viewBox="0 0 80 40" xmlns="http://www.w3.org/2000/svg">
+      <circle class="disk" cx="40" cy="20" r="18"/>
+      <path id="cap" class="cap" d="M22 20 a18 18 0 0 1 36 0 Z"/>
+    </svg>
+  </button>
+  <div id="label"></div>
+  <div class="seg">
+    <button id="astro" class="active">Astronomical</button>
+    <button id="meteo">Meteorological</button>
+  </div>
+</div>
 <script>
   let north = true;
+  let mode = "astro"; // "astro" or "meteo"
 
-  function seasonInfo(date, north) {
+  function seasonInfo(date, north, mode) {
     const y = date.getFullYear();
-    const seasons = [
-      { name: north ? "Winter" : "Summer", start: new Date(y - 1, 11, 21) },
-      { name: north ? "Spring" : "Autumn", start: new Date(y, 2, 20) },
-      { name: north ? "Summer" : "Winter", start: new Date(y, 5, 21) },
-      { name: north ? "Autumn" : "Spring", start: new Date(y, 8, 22) },
-      { name: north ? "Winter" : "Summer", start: new Date(y, 11, 21) },
-    ];
-    let current = seasons[0];
-    for (const s of seasons) if (date >= s.start) current = s;
-    const day = Math.floor((date - current.start) / 86400000) + 1;
-    return current.name + ": day " + day;
+    let starts;
+    if (mode === "astro") {
+      starts = [
+        [north ? "Winter" : "Summer", new Date(y - 1, 11, 21)],
+        [north ? "Spring" : "Autumn", new Date(y, 2, 20)],
+        [north ? "Summer" : "Winter", new Date(y, 5, 21)],
+        [north ? "Autumn" : "Spring", new Date(y, 8, 22)],
+        [north ? "Winter" : "Summer", new Date(y, 11, 21)],
+      ];
+    } else {
+      starts = [
+        [north ? "Winter" : "Summer", new Date(y - 1, 11, 1)],
+        [north ? "Spring" : "Autumn", new Date(y, 2, 1)],
+        [north ? "Summer" : "Winter", new Date(y, 5, 1)],
+        [north ? "Autumn" : "Spring", new Date(y, 8, 1)],
+        [north ? "Winter" : "Summer", new Date(y, 11, 1)],
+      ];
+    }
+    let current = starts[0];
+    for (const s of starts) if (date >= s[1]) current = s;
+    const day = Math.floor((date - current[1]) / 86400000) + 1;
+    return current[0] + ", day " + day;
   }
 
   function render() {
-    document.getElementById("out").textContent = seasonInfo(new Date(), north);
+    document.getElementById("out").textContent = seasonInfo(new Date(), north, mode);
     const cap = document.getElementById("cap");
     cap.setAttribute("d", north
       ? "M22 20 a18 18 0 0 1 36 0 Z"
       : "M22 20 a18 18 0 0 0 36 0 Z");
     document.getElementById("label").textContent =
       north ? "Northern hemisphere" : "Southern hemisphere";
+    document.getElementById("astro").classList.toggle("active", mode === "astro");
+    document.getElementById("meteo").classList.toggle("active", mode === "meteo");
   }
 
   document.getElementById("toggle").addEventListener("click", () => {
-    north = !north;
-    render();
+    north = !north; render();
+  });
+  document.getElementById("astro").addEventListener("click", () => {
+    mode = "astro"; render();
+  });
+  document.getElementById("meteo").addEventListener("click", () => {
+    mode = "meteo"; render();
   });
 
   render();
